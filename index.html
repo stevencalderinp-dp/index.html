@@ -146,7 +146,9 @@
 
         .actions {
             margin-top: 30px;
-            text-align: right;
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
         }
 
         .btn-export {
@@ -164,13 +166,29 @@
         .btn-export:hover {
             background-color: #2F6F4F;
         }
+
+        .btn-sync {
+            background-color: #0F766E;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            font-size: 15px;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+        }
+
+        .btn-sync:hover {
+            background-color: #115E59;
+        }
     </style>
 </head>
 <body>
 
 <div class="container">
     <h1>Formulario de Control de Proyectos</h1>
-    <p class="subtitle">Complete la información general y el desglose de gastos por área. Al finalizar, haga clic en "Guardar y Exportar a Excel".</p>
+    <p class="subtitle">Complete la información general y el desglose de gastos por área. Al finalizar, haga clic en "Guardar y Enviar a Google Sheets".</p>
 
     <!-- DATOS GENERALES -->
     <div class="section-title">1. Datos Generales del Proyecto</div>
@@ -265,11 +283,15 @@
     <button class="btn-add" onclick="agregarFila()">+ Agregar Nuevo Gasto</button>
 
     <div class="actions">
-        <button class="btn-export" onclick="exportarAExcel()"> Guardar y Exportar a Excel (.xlsx)</button>
+        <button class="btn-export" onclick="exportarAExcel()"> Exportar a Excel (.xlsx)</button>
+        <button class="btn-sync" onclick="guardarYEnviarAGoogleSheets()"> Guardar y Enviar a Google Sheets</button>
     </div>
 </div>
 
 <script>
+    // URL de Apps Script vinculada a Google Sheets
+    const URL_APPS_SCRIPT = "https://script.google.com/macros/s/AKfycbwTlSITeXZzrD7df4gbftxbdk34xeZQIrafwLPJUCOXccIUMATRG6lht8rGKuUtq5Fb/exec";
+
     function agregarFila() {
         const tbody = document.querySelector("#tablaGastos tbody");
         const tr = document.createElement("tr");
@@ -304,7 +326,6 @@
     }
 
     function exportarAExcel() {
-        // Datos del encabezado
         const idProyecto = document.getElementById("idProyecto").value;
         const nombreProyecto = document.getElementById("nombreProyecto").value;
         const cliente = document.getElementById("cliente").value;
@@ -312,7 +333,6 @@
         const fechaCierre = document.getElementById("fechaCierre").value;
         const responsable = document.getElementById("responsable").value;
 
-        // Construir datos de la Hoja 1: Resumen/Formulario
         const dataFormulario = [
             ["FORMULARIO DE REGISTRO DE PROYECTO"],
             [""],
@@ -323,7 +343,6 @@
             ["Área / Módulo", "Concepto de Gasto", "Valor ($)", "Estado Cierre", "Observaciones"]
         ];
 
-        // Construir datos de la Hoja 2: Base_de_Datos (Estructurada)
         const dataBaseDatos = [
             ["ID_Proyecto", "Nombre_Proyecto", "Cliente", "Ubicacion", "Fecha_Cierre", "Responsable", "Area", "Concepto", "Valor", "Estado", "Observaciones"]
         ];
@@ -336,28 +355,71 @@
             const estado = row.querySelector(".estado").value;
             const obs = row.querySelector(".obs").value;
 
-            // Formulario visible
             dataFormulario.push([area, concepto, valor, estado, obs]);
 
-            // Base de datos estructurada para importación
             dataBaseDatos.push([
                 idProyecto, nombreProyecto, cliente, ubicacion, fechaCierre, responsable,
                 area, concepto, valor, estado, obs
             ]);
         });
 
-        // Crear Libro de Excel
         const wb = XLSX.utils.book_new();
-
         const ws1 = XLSX.utils.aoa_to_sheet(dataFormulario);
         const ws2 = XLSX.utils.aoa_to_sheet(dataBaseDatos);
 
         XLSX.utils.book_append_sheet(wb, ws1, "Formulario_Registro");
         XLSX.utils.book_append_sheet(wb, ws2, "Base_de_Datos");
 
-        // Guardar archivo .xlsx
         const filename = `${idProyecto || 'Proyecto'}_Control.xlsx`;
         XLSX.writeFile(wb, filename);
+    }
+
+    function guardarYEnviarAGoogleSheets() {
+        const idProyecto = document.getElementById("idProyecto").value;
+        const nombreProyecto = document.getElementById("nombreProyecto").value;
+        const cliente = document.getElementById("cliente").value;
+        const ubicacion = document.getElementById("ubicacion").value;
+        const fechaCierre = document.getElementById("fechaCierre").value;
+        const responsable = document.getElementById("responsable").value;
+
+        const gastos = [];
+        const filas = document.querySelectorAll("#tablaGastos tbody tr");
+        
+        filas.forEach(row => {
+            gastos.push({
+                area: row.querySelector(".area").value,
+                concepto: row.querySelector(".concepto").value,
+                valor: parseFloat(row.querySelector(".valor").value) || 0,
+                estado: row.querySelector(".estado").value,
+                observaciones: row.querySelector(".obs").value
+            });
+        });
+
+        const payload = {
+            idProyecto: idProyecto,
+            nombreProyecto: nombreProyecto,
+            cliente: cliente,
+            ubicacion: ubicacion,
+            fecha: fechaCierre,
+            responsable: responsable,
+            gastos: gastos
+        };
+
+        fetch(URL_APPS_SCRIPT, {
+            method: "POST",
+            mode: "no-cors",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(payload)
+        })
+        .then(() => {
+            alert("¡Datos sincronizados con éxito en Google Sheets!");
+        })
+        .catch(error => {
+            console.error("Error al enviar a Google Sheets:", error);
+            alert("Ocurrió un error al intentar enviar los datos.");
+        });
     }
 </script>
 
