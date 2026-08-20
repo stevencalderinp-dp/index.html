@@ -92,7 +92,8 @@
             border-radius: 6px;
             padding: 0 12px;
             cursor: pointer;
-            font-size: 14px;
+            font-size: 13px;
+            font-weight: bold;
             transition: background-color 0.2s;
         }
 
@@ -217,7 +218,7 @@
     <div class="section-title">1. Datos Generales del Proyecto</div>
     <div class="grid-2">
         <div class="form-group">
-            <label for="idProyecto">ID Proyecto (Sugerido / Existente):</label>
+            <label for="idProyecto">ID Proyecto:</label>
             <div class="input-group">
                 <input type="text" id="idProyecto" list="listaIds" placeholder="Ej. DP-26-001" oninput="buscarPorId()">
                 <button type="button" class="btn-reload" onclick="generarNuevoID()" title="Generar Nuevo Código DP">🔄 Nuevo DP</button>
@@ -253,9 +254,9 @@
         <thead>
             <tr>
                 <th>Área / Módulo</th>
-                <th>Presupuesto ($)</th>
-                <th>Gasto Real ($)</th>
-                <th>Estado Cierre</th>
+                <th>Concepto de Gasto</th>
+                <th>Valor ($)</th>
+                <th>Estado de Cierre</th>
                 <th>Observaciones</th>
                 <th>Acción</th>
             </tr>
@@ -271,7 +272,7 @@
                         <option value="Caja Menor">Caja Menor</option>
                     </select>
                 </td>
-                <td><input type="number" class="presupuesto" value="0"></td>
+                <td><input type="text" class="concepto" placeholder="Ej. Materiales / Insumos"></td>
                 <td><input type="number" class="valor" value="0"></td>
                 <td>
                     <select class="estado">
@@ -306,10 +307,9 @@
         cargarProyectosExistentes();
     };
 
-    // Función que genera código dinámico iniciando por DP
     function generarNuevoID() {
         const año = new Date().getFullYear().toString().slice(-2);
-        const aleatorio = Math.floor(Math.random() * 900) + 100; // Número aleatorio de 3 dígitos
+        const aleatorio = Math.floor(Math.random() * 900) + 100;
         document.getElementById("idProyecto").value = `DP-${año}-${aleatorio}`;
     }
 
@@ -372,7 +372,7 @@
                     <option value="Caja Menor">Caja Menor</option>
                 </select>
             </td>
-            <td><input type="number" class="presupuesto" value="0"></td>
+            <td><input type="text" class="concepto" placeholder="Ej. Materiales / Insumos"></td>
             <td><input type="number" class="valor" value="0"></td>
             <td>
                 <select class="estado">
@@ -400,19 +400,19 @@
         const responsable = document.getElementById("responsable").value;
 
         const dataBaseDatos = [
-            ["ID Proyecto", "fecha", "Nombre Proyecto", "Cliente", "Ciudad", "Área / Módulo", "Presupuesto", "Gasto Real", "Estado Cierre", "Responsable", "Observaciones"]
+            ["ID Proyecto", "fecha", "Nombre Proyecto", "Cliente", "Ciudad", "Área / Módulo", "Concepto de Gasto", "Valor ($)", "Estado de Cierre", "Responsable", "Observaciones"]
         ];
 
         const filas = document.querySelectorAll("#tablaGastos tbody tr");
         filas.forEach(row => {
             const area = row.querySelector(".area").value;
-            const presupuesto = parseFloat(row.querySelector(".presupuesto").value) || 0;
+            const concepto = row.querySelector(".concepto").value;
             const valor = parseFloat(row.querySelector(".valor").value) || 0;
             const estado = row.querySelector(".estado").value;
             const obs = row.querySelector(".obs").value;
 
             dataBaseDatos.push([
-                idProyecto, fecha, nombreProyecto, cliente, ciudad, area, presupuesto, valor, estado, responsable, obs
+                idProyecto, fecha, nombreProyecto, cliente, ciudad, area, concepto, valor, estado, responsable, obs
             ]);
         });
 
@@ -441,7 +441,7 @@
         filas.forEach(row => {
             gastos.push({
                 area: row.querySelector(".area").value,
-                presupuesto: parseFloat(row.querySelector(".presupuesto").value) || 0,
+                concepto: row.querySelector(".concepto").value,
                 valor: parseFloat(row.querySelector(".valor").value) || 0,
                 estado: row.querySelector(".estado").value,
                 observaciones: row.querySelector(".obs").value
@@ -468,7 +468,6 @@
         })
         .then(() => {
             alert("¡Datos registrados con éxito!");
-            // Guardar en la memoria local el nuevo par (ID -> Proyecto)
             idANombreMap[idProyecto] = nombreProyecto;
             nombreAIdMap[nombreProyecto.toLowerCase()] = idProyecto;
         })
