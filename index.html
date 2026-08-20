@@ -300,7 +300,7 @@
 </div>
 
 <script>
-    const URL_APPS_SCRIPT = "https://script.google.com/macros/s/AKfycbwTlSITeXZzrD7df4gbftxbdk34xeZQIrafwLPJUCOXccIUMATRG6lht8rGKuUtq5Fb/exec";
+    const URL_APPS_SCRIPT = "https://script.google.com/macros/s/AKfycbwl3F-5MPm_JnR5tIbiWCacDt4AJbDsmM62_D_X2SWXOpUFDdhr3WEwovWb9rGfGRtpew/exec";
 
     let idANombreMap = {};
     let nombreAIdMap = {};
@@ -447,7 +447,6 @@
             const conceptoVal = row.querySelector(".concepto").value;
             const obsVal = row.querySelector(".obs").value;
             
-            // Si hay un concepto escrito, se concatena con la observación
             let observacionesFinales = obsVal;
             if (conceptoVal) {
                 observacionesFinales = conceptoVal + (obsVal ? " - " + obsVal : "");
