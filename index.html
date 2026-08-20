@@ -405,7 +405,7 @@
         const responsable = document.getElementById("responsable").value;
 
         const dataBaseDatos = [
-            ["ID Proyecto", "Fecha", "Nombre Proyecto", "Cliente", "Ciudad", "Área / Módulo", "Concepto de Gasto", "Valor ($)", "Estado de Cierre", "Responsable", "Observaciones"]
+            ["ID Proyecto", "fecha", "Nombre Proyecto", "Cliente", "Ciudad", "Área / Módulo", "Gasto Real", "Estado Cierre", "Responsable", "Observaciones"]
         ];
 
         const filas = document.querySelectorAll("#tablaGastos tbody tr");
@@ -417,7 +417,7 @@
             const obs = row.querySelector(".obs").value;
 
             dataBaseDatos.push([
-                idProyecto, fecha, nombreProyecto, cliente, ciudad, area, concepto, valor, estado, responsable, obs
+                idProyecto, fecha, nombreProyecto, cliente, ciudad, area, valor, estado, responsable, obs
             ]);
         });
 
