@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Formulario de Captura de Proyectos</title>
+    <title>Formulario de Control de Proyectos</title>
     <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
     <style>
         :root {
@@ -74,6 +74,30 @@
             font-weight: 600;
             margin-bottom: 5px;
             color: var(--primary);
+        }
+
+        .input-group {
+            display: flex;
+            gap: 6px;
+        }
+
+        .input-group input {
+            flex: 1;
+        }
+
+        .btn-reload {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            padding: 0 12px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background-color 0.2s;
+        }
+
+        .btn-reload:hover {
+            background-color: var(--accent);
         }
 
         .form-group input, .form-group select {
@@ -193,28 +217,33 @@
     <div class="section-title">1. Datos Generales del Proyecto</div>
     <div class="grid-2">
         <div class="form-group">
-            <label for="idProyecto">ID Proyecto:</label>
-            <input type="text" id="idProyecto" value="PRJ-2026-001" placeholder="Ej. PRJ-2026-001">
+            <label for="idProyecto">ID Proyecto (Sugerido / Existente):</label>
+            <div class="input-group">
+                <input type="text" id="idProyecto" list="listaIds" placeholder="Ej. DP-26-001" oninput="buscarPorId()">
+                <button type="button" class="btn-reload" onclick="generarNuevoID()" title="Generar Nuevo Código DP">🔄 Nuevo DP</button>
+            </div>
+            <datalist id="listaIds"></datalist>
         </div>
         <div class="form-group">
             <label for="fecha">Fecha:</label>
-            <input type="date" id="fecha" value="2026-08-20">
+            <input type="date" id="fecha">
         </div>
         <div class="form-group">
             <label for="nombreProyecto">Nombre del Proyecto:</label>
-            <input type="text" id="nombreProyecto" value="Instalación EDS Terpel" placeholder="Ej. Instalación EDS Terpel">
+            <input type="text" id="nombreProyecto" list="listaNombres" placeholder="Escriba o busque (Ej. Pony Malta)" oninput="buscarPorNombre()">
+            <datalist id="listaNombres"></datalist>
         </div>
         <div class="form-group">
             <label for="cliente">Cliente:</label>
-            <input type="text" id="cliente" value="Terpel S.A." placeholder="Ej. Terpel S.A.">
+            <input type="text" id="cliente" placeholder="Ej. Bavaria / Terpel">
         </div>
         <div class="form-group">
             <label for="ciudad">Ciudad:</label>
-            <input type="text" id="ciudad" value="Barranquilla" placeholder="Ej. Barranquilla">
+            <input type="text" id="ciudad" placeholder="Ej. Barranquilla">
         </div>
         <div class="form-group">
             <label for="responsable">Responsable:</label>
-            <input type="text" id="responsable" value="Carlos Pérez" placeholder="Ej. Carlos Pérez">
+            <input type="text" id="responsable" placeholder="Ej. Carlos Pérez">
         </div>
     </div>
 
@@ -242,38 +271,16 @@
                         <option value="Caja Menor">Caja Menor</option>
                     </select>
                 </td>
-                <td><input type="number" class="presupuesto" value="5000000"></td>
-                <td><input type="number" class="valor" value="4900000"></td>
+                <td><input type="number" class="presupuesto" value="0"></td>
+                <td><input type="number" class="valor" value="0"></td>
                 <td>
                     <select class="estado">
-                        <option value="Cerrado" selected>Cerrado</option>
-                        <option value="Pendiente">Pendiente</option>
+                        <option value="Cerrado">Cerrado</option>
+                        <option value="Pendiente" selected>Pendiente</option>
                         <option value="En Proceso">En Proceso</option>
                     </select>
                 </td>
-                <td><input type="text" class="obs" value="Materiales entregados"></td>
-                <td><button class="btn-delete" onclick="eliminarFila(this)">X</button></td>
-            </tr>
-            <tr>
-                <td>
-                    <select class="area">
-                        <option value="Compras">Compras</option>
-                        <option value="Operaciones" selected>Operaciones</option>
-                        <option value="Logística">Logística</option>
-                        <option value="Despacho">Despacho</option>
-                        <option value="Caja Menor">Caja Menor</option>
-                    </select>
-                </td>
-                <td><input type="number" class="presupuesto" value="3000000"></td>
-                <td><input type="number" class="valor" value="3200000"></td>
-                <td>
-                    <select class="estado">
-                        <option value="Cerrado" selected>Cerrado</option>
-                        <option value="Pendiente">Pendiente</option>
-                        <option value="En Proceso">En Proceso</option>
-                    </select>
-                </td>
-                <td><input type="text" class="obs" value="Horas extra operativas"></td>
+                <td><input type="text" class="obs" placeholder="Observaciones..."></td>
                 <td><button class="btn-delete" onclick="eliminarFila(this)">X</button></td>
             </tr>
         </tbody>
@@ -289,6 +296,68 @@
 
 <script>
     const URL_APPS_SCRIPT = "https://script.google.com/macros/s/AKfycbwTlSITeXZzrD7df4gbftxbdk34xeZQIrafwLPJUCOXccIUMATRG6lht8rGKuUtq5Fb/exec";
+
+    let idANombreMap = {};
+    let nombreAIdMap = {};
+
+    window.onload = function() {
+        document.getElementById("fecha").value = new Date().toISOString().split('T')[0];
+        generarNuevoID();
+        cargarProyectosExistentes();
+    };
+
+    // Función que genera código dinámico iniciando por DP
+    function generarNuevoID() {
+        const año = new Date().getFullYear().toString().slice(-2);
+        const aleatorio = Math.floor(Math.random() * 900) + 100; // Número aleatorio de 3 dígitos
+        document.getElementById("idProyecto").value = `DP-${año}-${aleatorio}`;
+    }
+
+    function cargarProyectosExistentes() {
+        fetch(URL_APPS_SCRIPT)
+            .then(res => res.json())
+            .then(data => {
+                if (data.result === "success" && data.proyectos) {
+                    idANombreMap = data.proyectos;
+                    nombreAIdMap = {};
+
+                    const listaIds = document.getElementById("listaIds");
+                    const listaNombres = document.getElementById("listaNombres");
+
+                    listaIds.innerHTML = "";
+                    listaNombres.innerHTML = "";
+
+                    for (const [id, nombre] of Object.entries(idANombreMap)) {
+                        nombreAIdMap[nombre.toLowerCase()] = id;
+
+                        const optId = document.createElement("option");
+                        optId.value = id;
+                        optId.textContent = nombre;
+                        listaIds.appendChild(optId);
+
+                        const optNombre = document.createElement("option");
+                        optNombre.value = nombre;
+                        optNombre.textContent = id;
+                        listaNombres.appendChild(optNombre);
+                    }
+                }
+            })
+            .catch(err => console.log("Cargando proyectos existentes...", err));
+    }
+
+    function buscarPorId() {
+        const idIngresado = document.getElementById("idProyecto").value.trim();
+        if (idANombreMap[idIngresado]) {
+            document.getElementById("nombreProyecto").value = idANombreMap[idIngresado];
+        }
+    }
+
+    function buscarPorNombre() {
+        const nombreIngresado = document.getElementById("nombreProyecto").value.trim().toLowerCase();
+        if (nombreAIdMap[nombreIngresado]) {
+            document.getElementById("idProyecto").value = nombreAIdMap[nombreIngresado];
+        }
+    }
 
     function agregarFila() {
         const tbody = document.querySelector("#tablaGastos tbody");
@@ -312,7 +381,7 @@
                     <option value="En Proceso">En Proceso</option>
                 </select>
             </td>
-            <td><input type="text" class="obs" placeholder="Notas..."></td>
+            <td><input type="text" class="obs" placeholder="Observaciones..."></td>
             <td><button class="btn-delete" onclick="eliminarFila(this)">X</button></td>
         `;
         tbody.appendChild(tr);
@@ -361,6 +430,11 @@
         const ciudad = document.getElementById("ciudad").value;
         const responsable = document.getElementById("responsable").value;
 
+        if (!idProyecto || !nombreProyecto) {
+            alert("Por favor ingrese o seleccione el ID y Nombre del Proyecto.");
+            return;
+        }
+
         const gastos = [];
         const filas = document.querySelectorAll("#tablaGastos tbody tr");
         
@@ -393,7 +467,10 @@
             body: JSON.stringify(payload)
         })
         .then(() => {
-            alert("¡Datos sincronizados con éxito en Google Sheets!");
+            alert("¡Datos registrados con éxito!");
+            // Guardar en la memoria local el nuevo par (ID -> Proyecto)
+            idANombreMap[idProyecto] = nombreProyecto;
+            nombreAIdMap[nombreProyecto.toLowerCase()] = idProyecto;
         })
         .catch(error => {
             console.error("Error al enviar a Google Sheets:", error);
