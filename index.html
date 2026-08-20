@@ -24,7 +24,7 @@
         }
 
         .container {
-            max-width: 980px;
+            max-width: 1000px;
             margin: 0 auto;
             background: var(--card-bg);
             padding: 30px;
@@ -124,8 +124,9 @@
         th {
             background-color: var(--primary);
             color: white;
-            padding: 10px;
+            padding: 12px 10px;
             font-size: 13px;
+            font-weight: 600;
             text-align: left;
         }
 
@@ -140,13 +141,14 @@
             border: 1px solid var(--border);
             border-radius: 4px;
             box-sizing: border-box;
+            font-size: 13px;
         }
 
         .btn-add {
             background-color: var(--accent);
             color: white;
             border: none;
-            padding: 8px 16px;
+            padding: 10px 18px;
             border-radius: 6px;
             cursor: pointer;
             font-size: 13px;
@@ -162,10 +164,11 @@
             background-color: #EF4444;
             color: white;
             border: none;
-            padding: 6px 10px;
+            padding: 6px 12px;
             border-radius: 4px;
             cursor: pointer;
-            font-size: 12px;
+            font-size: 13px;
+            font-weight: bold;
         }
 
         .actions {
@@ -212,7 +215,7 @@
 
 <div class="container">
     <h1>Formulario de Control de Proyectos</h1>
-    <p class="subtitle">Complete la información general y el desglose de gastos por área. Al finalizar, haga clic en "Guardar y Enviar a Google Sheets".</p>
+    <p class="subtitle">Complete la información general y el desglose de gastos. Al finalizar, haga clic en "Guardar y Enviar a Google Sheets".</p>
 
     <!-- DATOS GENERALES -->
     <div class="section-title">1. Datos Generales del Proyecto</div>
@@ -258,7 +261,7 @@
                 <th>Valor ($)</th>
                 <th>Estado de Cierre</th>
                 <th>Observaciones</th>
-                <th>Acción</th>
+                <th style="width: 60px; text-align: center;">Acción</th>
             </tr>
         </thead>
         <tbody>
@@ -272,17 +275,17 @@
                         <option value="Caja Menor">Caja Menor</option>
                     </select>
                 </td>
-                <td><input type="text" class="concepto" placeholder="Ej. Materiales / Insumos"></td>
-                <td><input type="number" class="valor" value="0"></td>
+                <td><input type="text" class="concepto" placeholder="Ej. Materiales entregados"></td>
+                <td><input type="number" class="valor" placeholder="0"></td>
                 <td>
                     <select class="estado">
-                        <option value="Cerrado">Cerrado</option>
-                        <option value="Pendiente" selected>Pendiente</option>
+                        <option value="Cerrado" selected>Cerrado</option>
+                        <option value="Pendiente">Pendiente</option>
                         <option value="En Proceso">En Proceso</option>
                     </select>
                 </td>
                 <td><input type="text" class="obs" placeholder="Observaciones..."></td>
-                <td><button class="btn-delete" onclick="eliminarFila(this)">X</button></td>
+                <td style="text-align: center;"><button class="btn-delete" onclick="eliminarFila(this)">X</button></td>
             </tr>
         </tbody>
     </table>
@@ -342,7 +345,7 @@
                     }
                 }
             })
-            .catch(err => console.log("Cargando proyectos existentes...", err));
+            .catch(err => console.log("Cargando proyectos...", err));
     }
 
     function buscarPorId() {
@@ -372,17 +375,17 @@
                     <option value="Caja Menor">Caja Menor</option>
                 </select>
             </td>
-            <td><input type="text" class="concepto" placeholder="Ej. Materiales / Insumos"></td>
-            <td><input type="number" class="valor" value="0"></td>
+            <td><input type="text" class="concepto" placeholder="Ej. Materiales entregados"></td>
+            <td><input type="number" class="valor" placeholder="0"></td>
             <td>
                 <select class="estado">
-                    <option value="Cerrado">Cerrado</option>
-                    <option value="Pendiente" selected>Pendiente</option>
+                    <option value="Cerrado" selected>Cerrado</option>
+                    <option value="Pendiente">Pendiente</option>
                     <option value="En Proceso">En Proceso</option>
                 </select>
             </td>
             <td><input type="text" class="obs" placeholder="Observaciones..."></td>
-            <td><button class="btn-delete" onclick="eliminarFila(this)">X</button></td>
+            <td style="text-align: center;"><button class="btn-delete" onclick="eliminarFila(this)">X</button></td>
         `;
         tbody.appendChild(tr);
     }
@@ -400,7 +403,7 @@
         const responsable = document.getElementById("responsable").value;
 
         const dataBaseDatos = [
-            ["ID Proyecto", "fecha", "Nombre Proyecto", "Cliente", "Ciudad", "Área / Módulo", "Concepto de Gasto", "Valor ($)", "Estado de Cierre", "Responsable", "Observaciones"]
+            ["ID Proyecto", "Fecha", "Nombre Proyecto", "Cliente", "Ciudad", "Área / Módulo", "Concepto de Gasto", "Valor ($)", "Estado de Cierre", "Responsable", "Observaciones"]
         ];
 
         const filas = document.querySelectorAll("#tablaGastos tbody tr");
