@@ -4,7 +4,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Formulario de Captura de Proyectos</title>
-    <!-- SheetJS (xlsx) via CDN para generar el archivo Excel en el cliente -->
     <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
     <style>
         :root {
@@ -25,7 +24,7 @@
         }
 
         .container {
-            max-width: 900px;
+            max-width: 980px;
             margin: 0 auto;
             background: var(--card-bg);
             padding: 30px;
@@ -194,8 +193,12 @@
     <div class="section-title">1. Datos Generales del Proyecto</div>
     <div class="grid-2">
         <div class="form-group">
-            <label for="idProyecto">ID / Consecutivo del Proyecto:</label>
+            <label for="idProyecto">ID Proyecto:</label>
             <input type="text" id="idProyecto" value="PRJ-2026-001" placeholder="Ej. PRJ-2026-001">
+        </div>
+        <div class="form-group">
+            <label for="fecha">Fecha:</label>
+            <input type="date" id="fecha" value="2026-08-20">
         </div>
         <div class="form-group">
             <label for="nombreProyecto">Nombre del Proyecto:</label>
@@ -206,28 +209,24 @@
             <input type="text" id="cliente" value="Terpel S.A." placeholder="Ej. Terpel S.A.">
         </div>
         <div class="form-group">
-            <label for="ubicacion">Ubicación / Ciudad:</label>
-            <input type="text" id="ubicacion" value="Barranquilla" placeholder="Ej. Barranquilla">
+            <label for="ciudad">Ciudad:</label>
+            <input type="text" id="ciudad" value="Barranquilla" placeholder="Ej. Barranquilla">
         </div>
         <div class="form-group">
-            <label for="fechaCierre">Fecha de Cierre:</label>
-            <input type="date" id="fechaCierre" value="2026-08-20">
-        </div>
-        <div class="form-group">
-            <label for="responsable">Responsable General:</label>
+            <label for="responsable">Responsable:</label>
             <input type="text" id="responsable" value="Carlos Pérez" placeholder="Ej. Carlos Pérez">
         </div>
     </div>
 
-    <!-- DETALLE DE GASTOS Y ESTADOS -->
-    <div class="section-title">2. Registro de Gastos por Área</div>
+    <!-- DETALLE DE GASTOS -->
+    <div class="section-title">2. Detalle de Gastos por Área</div>
     <table id="tablaGastos">
         <thead>
             <tr>
                 <th>Área / Módulo</th>
-                <th>Concepto de Gasto</th>
-                <th>Valor ($)</th>
-                <th>Estado de Cierre</th>
+                <th>Presupuesto ($)</th>
+                <th>Gasto Real ($)</th>
+                <th>Estado Cierre</th>
                 <th>Observaciones</th>
                 <th>Acción</th>
             </tr>
@@ -243,8 +242,8 @@
                         <option value="Caja Menor">Caja Menor</option>
                     </select>
                 </td>
-                <td><input type="text" class="concepto" value="Pago a terceros"></td>
-                <td><input type="number" class="valor" value="1500000"></td>
+                <td><input type="number" class="presupuesto" value="5000000"></td>
+                <td><input type="number" class="valor" value="4900000"></td>
                 <td>
                     <select class="estado">
                         <option value="Cerrado" selected>Cerrado</option>
@@ -252,7 +251,7 @@
                         <option value="En Proceso">En Proceso</option>
                     </select>
                 </td>
-                <td><input type="text" class="obs" value="Factura soportada"></td>
+                <td><input type="text" class="obs" value="Materiales entregados"></td>
                 <td><button class="btn-delete" onclick="eliminarFila(this)">X</button></td>
             </tr>
             <tr>
@@ -265,8 +264,8 @@
                         <option value="Caja Menor">Caja Menor</option>
                     </select>
                 </td>
-                <td><input type="text" class="concepto" value="Mano de obra"></td>
-                <td><input type="number" class="valor" value="2200000"></td>
+                <td><input type="number" class="presupuesto" value="3000000"></td>
+                <td><input type="number" class="valor" value="3200000"></td>
                 <td>
                     <select class="estado">
                         <option value="Cerrado" selected>Cerrado</option>
@@ -274,13 +273,13 @@
                         <option value="En Proceso">En Proceso</option>
                     </select>
                 </td>
-                <td><input type="text" class="obs" value="Turno completado"></td>
+                <td><input type="text" class="obs" value="Horas extra operativas"></td>
                 <td><button class="btn-delete" onclick="eliminarFila(this)">X</button></td>
             </tr>
         </tbody>
     </table>
 
-    <button class="btn-add" onclick="agregarFila()">+ Agregar Nuevo Gasto</button>
+    <button class="btn-add" onclick="agregarFila()">+ Agregar Nuevo Registro</button>
 
     <div class="actions">
         <button class="btn-export" onclick="exportarAExcel()"> Exportar a Excel (.xlsx)</button>
@@ -289,7 +288,6 @@
 </div>
 
 <script>
-    // URL de Apps Script vinculada a Google Sheets
     const URL_APPS_SCRIPT = "https://script.google.com/macros/s/AKfycbwTlSITeXZzrD7df4gbftxbdk34xeZQIrafwLPJUCOXccIUMATRG6lht8rGKuUtq5Fb/exec";
 
     function agregarFila() {
@@ -305,7 +303,7 @@
                     <option value="Caja Menor">Caja Menor</option>
                 </select>
             </td>
-            <td><input type="text" class="concepto" placeholder="Ej. Insumos"></td>
+            <td><input type="number" class="presupuesto" value="0"></td>
             <td><input type="number" class="valor" value="0"></td>
             <td>
                 <select class="estado">
@@ -321,65 +319,46 @@
     }
 
     function eliminarFila(btn) {
-        const tr = btn.closest("tr");
-        tr.remove();
+        btn.closest("tr").remove();
     }
 
     function exportarAExcel() {
         const idProyecto = document.getElementById("idProyecto").value;
+        const fecha = document.getElementById("fecha").value;
         const nombreProyecto = document.getElementById("nombreProyecto").value;
         const cliente = document.getElementById("cliente").value;
-        const ubicacion = document.getElementById("ubicacion").value;
-        const fechaCierre = document.getElementById("fechaCierre").value;
+        const ciudad = document.getElementById("ciudad").value;
         const responsable = document.getElementById("responsable").value;
 
-        const dataFormulario = [
-            ["FORMULARIO DE REGISTRO DE PROYECTO"],
-            [""],
-            ["ID Proyecto / Consecutivo:", idProyecto, "", "Fecha de Cierre:", fechaCierre],
-            ["Nombre del Proyecto:", nombreProyecto, "", "Responsable General:", responsable],
-            ["Cliente:", cliente, "", "Ubicación:", ubicacion],
-            [""],
-            ["Área / Módulo", "Concepto de Gasto", "Valor ($)", "Estado Cierre", "Observaciones"]
-        ];
-
         const dataBaseDatos = [
-            ["ID_Proyecto", "Nombre_Proyecto", "Cliente", "Ubicacion", "Fecha_Cierre", "Responsable", "Area", "Concepto", "Valor", "Estado", "Observaciones"]
+            ["ID Proyecto", "fecha", "Nombre Proyecto", "Cliente", "Ciudad", "Área / Módulo", "Presupuesto", "Gasto Real", "Estado Cierre", "Responsable", "Observaciones"]
         ];
 
         const filas = document.querySelectorAll("#tablaGastos tbody tr");
         filas.forEach(row => {
             const area = row.querySelector(".area").value;
-            const concepto = row.querySelector(".concepto").value;
+            const presupuesto = parseFloat(row.querySelector(".presupuesto").value) || 0;
             const valor = parseFloat(row.querySelector(".valor").value) || 0;
             const estado = row.querySelector(".estado").value;
             const obs = row.querySelector(".obs").value;
 
-            dataFormulario.push([area, concepto, valor, estado, obs]);
-
             dataBaseDatos.push([
-                idProyecto, nombreProyecto, cliente, ubicacion, fechaCierre, responsable,
-                area, concepto, valor, estado, obs
+                idProyecto, fecha, nombreProyecto, cliente, ciudad, area, presupuesto, valor, estado, responsable, obs
             ]);
         });
 
         const wb = XLSX.utils.book_new();
-        const ws1 = XLSX.utils.aoa_to_sheet(dataFormulario);
-        const ws2 = XLSX.utils.aoa_to_sheet(dataBaseDatos);
-
-        XLSX.utils.book_append_sheet(wb, ws1, "Formulario_Registro");
-        XLSX.utils.book_append_sheet(wb, ws2, "Base_de_Datos");
-
-        const filename = `${idProyecto || 'Proyecto'}_Control.xlsx`;
-        XLSX.writeFile(wb, filename);
+        const ws = XLSX.utils.aoa_to_sheet(dataBaseDatos);
+        XLSX.utils.book_append_sheet(wb, ws, "Detalle Proyectos");
+        XLSX.writeFile(wb, `${idProyecto || 'Proyecto'}_Control.xlsx`);
     }
 
     function guardarYEnviarAGoogleSheets() {
         const idProyecto = document.getElementById("idProyecto").value;
+        const fecha = document.getElementById("fecha").value;
         const nombreProyecto = document.getElementById("nombreProyecto").value;
         const cliente = document.getElementById("cliente").value;
-        const ubicacion = document.getElementById("ubicacion").value;
-        const fechaCierre = document.getElementById("fechaCierre").value;
+        const ciudad = document.getElementById("ciudad").value;
         const responsable = document.getElementById("responsable").value;
 
         const gastos = [];
@@ -388,7 +367,7 @@
         filas.forEach(row => {
             gastos.push({
                 area: row.querySelector(".area").value,
-                concepto: row.querySelector(".concepto").value,
+                presupuesto: parseFloat(row.querySelector(".presupuesto").value) || 0,
                 valor: parseFloat(row.querySelector(".valor").value) || 0,
                 estado: row.querySelector(".estado").value,
                 observaciones: row.querySelector(".obs").value
@@ -397,10 +376,10 @@
 
         const payload = {
             idProyecto: idProyecto,
+            fecha: fecha,
             nombreProyecto: nombreProyecto,
             cliente: cliente,
-            ubicacion: ubicacion,
-            fecha: fechaCierre,
+            ciudad: ciudad,
             responsable: responsable,
             gastos: gastos
         };
@@ -418,7 +397,7 @@
         })
         .catch(error => {
             console.error("Error al enviar a Google Sheets:", error);
-            alert("Ocurrió un error al intentar enviar los datos.");
+            alert("Ocurrió un error al enviar los datos.");
         });
     }
 </script>
