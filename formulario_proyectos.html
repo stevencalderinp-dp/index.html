@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Formulario de Captura de Proyectos</title>
+    <!-- SheetJS (xlsx) via CDN para generar el archivo Excel en el cliente -->
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <style>
+        :root {
+            --primary: #1C2B24;
+            --accent: #2F6F4F;
+            --bg: #F4F6F5;
+            --card-bg: #FFFFFF;
+            --text: #2C3E50;
+            --border: #D1D5DB;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: var(--card-bg);
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+        }
+
+        h1 {
+            color: var(--primary);
+            font-size: 24px;
+            margin-bottom: 8px;
+            border-bottom: 2px solid var(--accent);
+            padding-bottom: 8px;
+        }
+
+        p.subtitle {
+            color: #6B7280;
+            font-size: 14px;
+            margin-bottom: 25px;
+        }
+
+        .section-title {
+            background-color: #EFECE2;
+            color: var(--primary);
+            padding: 10px 15px;
+            font-size: 16px;
+            font-weight: bold;
+            border-radius: 6px;
+            margin-top: 25px;
+            margin-bottom: 15px;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            margin-bottom: 12px;
+        }
+
+        .form-group label {
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: var(--primary);
+        }
+
+        .form-group input, .form-group select {
+            padding: 10px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-size: 14px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .form-group input:focus, .form-group select:focus {
+            border-color: var(--accent);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+            margin-bottom: 15px;
+        }
+
+        th {
+            background-color: var(--primary);
+            color: white;
+            padding: 10px;
+            font-size: 13px;
+            text-align: left;
+        }
+
+        td {
+            padding: 8px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        td input, td select {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+
+        .btn-add {
+            background-color: var(--accent);
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        .btn-add:hover {
+            opacity: 0.9;
+        }
+
+        .btn-delete {
+            background-color: #EF4444;
+            color: white;
+            border: none;
+            padding: 6px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        .actions {
+            margin-top: 30px;
+            text-align: right;
+        }
+
+        .btn-export {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            font-size: 15px;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+        }
+
+        .btn-export:hover {
+            background-color: #2F6F4F;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Formulario de Control de Proyectos</h1>
+    <p class="subtitle">Complete la información general y el desglose de gastos por área. Al finalizar, haga clic en "Guardar y Exportar a Excel".</p>
+
+    <!-- DATOS GENERALES -->
+    <div class="section-title">1. Datos Generales del Proyecto</div>
+    <div class="grid-2">
+        <div class="form-group">
+            <label for="idProyecto">ID / Consecutivo del Proyecto:</label>
+            <input type="text" id="idProyecto" value="PRJ-2026-001" placeholder="Ej. PRJ-2026-001">
+        </div>
+        <div class="form-group">
+            <label for="nombreProyecto">Nombre del Proyecto:</label>
+            <input type="text" id="nombreProyecto" value="Instalación EDS Terpel" placeholder="Ej. Instalación EDS Terpel">
+        </div>
+        <div class="form-group">
+            <label for="cliente">Cliente:</label>
+            <input type="text" id="cliente" value="Terpel S.A." placeholder="Ej. Terpel S.A.">
+        </div>
+        <div class="form-group">
+            <label for="ubicacion">Ubicación / Ciudad:</label>
+            <input type="text" id="ubicacion" value="Barranquilla" placeholder="Ej. Barranquilla">
+        </div>
+        <div class="form-group">
+            <label for="fechaCierre">Fecha de Cierre:</label>
+            <input type="date" id="fechaCierre" value="2026-08-20">
+        </div>
+        <div class="form-group">
+            <label for="responsable">Responsable General:</label>
+            <input type="text" id="responsable" value="Carlos Pérez" placeholder="Ej. Carlos Pérez">
+        </div>
+    </div>
+
+    <!-- DETALLE DE GASTOS Y ESTADOS -->
+    <div class="section-title">2. Registro de Gastos por Área</div>
+    <table id="tablaGastos">
+        <thead>
+            <tr>
+                <th>Área / Módulo</th>
+                <th>Concepto de Gasto</th>
+                <th>Valor ($)</th>
+                <th>Estado de Cierre</th>
+                <th>Observaciones</th>
+                <th>Acción</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>
+                    <select class="area">
+                        <option value="Compras" selected>Compras</option>
+                        <option value="Operaciones">Operaciones</option>
+                        <option value="Logística">Logística</option>
+                        <option value="Despacho">Despacho</option>
+                        <option value="Caja Menor">Caja Menor</option>
+                    </select>
+                </td>
+                <td><input type="text" class="concepto" value="Pago a terceros"></td>
+                <td><input type="number" class="valor" value="1500000"></td>
+                <td>
+                    <select class="estado">
+                        <option value="Cerrado" selected>Cerrado</option>
+                        <option value="Pendiente">Pendiente</option>
+                        <option value="En Proceso">En Proceso</option>
+                    </select>
+                </td>
+                <td><input type="text" class="obs" value="Factura soportada"></td>
+                <td><button class="btn-delete" onclick="eliminarFila(this)">X</button></td>
+            </tr>
+            <tr>
+                <td>
+                    <select class="area">
+                        <option value="Compras">Compras</option>
+                        <option value="Operaciones" selected>Operaciones</option>
+                        <option value="Logística">Logística</option>
+                        <option value="Despacho">Despacho</option>
+                        <option value="Caja Menor">Caja Menor</option>
+                    </select>
+                </td>
+                <td><input type="text" class="concepto" value="Mano de obra"></td>
+                <td><input type="number" class="valor" value="2200000"></td>
+                <td>
+                    <select class="estado">
+                        <option value="Cerrado" selected>Cerrado</option>
+                        <option value="Pendiente">Pendiente</option>
+                        <option value="En Proceso">En Proceso</option>
+                    </select>
+                </td>
+                <td><input type="text" class="obs" value="Turno completado"></td>
+                <td><button class="btn-delete" onclick="eliminarFila(this)">X</button></td>
+            </tr>
+        </tbody>
+    </table>
+
+    <button class="btn-add" onclick="agregarFila()">+ Agregar Nuevo Gasto</button>
+
+    <div class="actions">
+        <button class="btn-export" onclick="exportarAExcel()"> Guardar y Exportar a Excel (.xlsx)</button>
+    </div>
+</div>
+
+<script>
+    function agregarFila() {
+        const tbody = document.querySelector("#tablaGastos tbody");
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+            <td>
+                <select class="area">
+                    <option value="Compras">Compras</option>
+                    <option value="Operaciones">Operaciones</option>
+                    <option value="Logística">Logística</option>
+                    <option value="Despacho">Despacho</option>
+                    <option value="Caja Menor">Caja Menor</option>
+                </select>
+            </td>
+            <td><input type="text" class="concepto" placeholder="Ej. Insumos"></td>
+            <td><input type="number" class="valor" value="0"></td>
+            <td>
+                <select class="estado">
+                    <option value="Cerrado">Cerrado</option>
+                    <option value="Pendiente" selected>Pendiente</option>
+                    <option value="En Proceso">En Proceso</option>
+                </select>
+            </td>
+            <td><input type="text" class="obs" placeholder="Notas..."></td>
+            <td><button class="btn-delete" onclick="eliminarFila(this)">X</button></td>
+        `;
+        tbody.appendChild(tr);
+    }
+
+    function eliminarFila(btn) {
+        const tr = btn.closest("tr");
+        tr.remove();
+    }
+
+    function exportarAExcel() {
+        // Datos del encabezado
+        const idProyecto = document.getElementById("idProyecto").value;
+        const nombreProyecto = document.getElementById("nombreProyecto").value;
+        const cliente = document.getElementById("cliente").value;
+        const ubicacion = document.getElementById("ubicacion").value;
+        const fechaCierre = document.getElementById("fechaCierre").value;
+        const responsable = document.getElementById("responsable").value;
+
+        // Construir datos de la Hoja 1: Resumen/Formulario
+        const dataFormulario = [
+            ["FORMULARIO DE REGISTRO DE PROYECTO"],
+            [""],
+            ["ID Proyecto / Consecutivo:", idProyecto, "", "Fecha de Cierre:", fechaCierre],
+            ["Nombre del Proyecto:", nombreProyecto, "", "Responsable General:", responsable],
+            ["Cliente:", cliente, "", "Ubicación:", ubicacion],
+            [""],
+            ["Área / Módulo", "Concepto de Gasto", "Valor ($)", "Estado Cierre", "Observaciones"]
+        ];
+
+        // Construir datos de la Hoja 2: Base_de_Datos (Estructurada)
+        const dataBaseDatos = [
+            ["ID_Proyecto", "Nombre_Proyecto", "Cliente", "Ubicacion", "Fecha_Cierre", "Responsable", "Area", "Concepto", "Valor", "Estado", "Observaciones"]
+        ];
+
+        const filas = document.querySelectorAll("#tablaGastos tbody tr");
+        filas.forEach(row => {
+            const area = row.querySelector(".area").value;
+            const concepto = row.querySelector(".concepto").value;
+            const valor = parseFloat(row.querySelector(".valor").value) || 0;
+            const estado = row.querySelector(".estado").value;
+            const obs = row.querySelector(".obs").value;
+
+            // Formulario visible
+            dataFormulario.push([area, concepto, valor, estado, obs]);
+
+            // Base de datos estructurada para importación
+            dataBaseDatos.push([
+                idProyecto, nombreProyecto, cliente, ubicacion, fechaCierre, responsable,
+                area, concepto, valor, estado, obs
+            ]);
+        });
+
+        // Crear Libro de Excel
+        const wb = XLSX.utils.book_new();
+
+        const ws1 = XLSX.utils.aoa_to_sheet(dataFormulario);
+        const ws2 = XLSX.utils.aoa_to_sheet(dataBaseDatos);
+
+        XLSX.utils.book_append_sheet(wb, ws1, "Formulario_Registro");
+        XLSX.utils.book_append_sheet(wb, ws2, "Base_de_Datos");
+
+        // Guardar archivo .xlsx
+        const filename = `${idProyecto || 'Proyecto'}_Control.xlsx`;
+        XLSX.writeFile(wb, filename);
+    }
+</script>
+
+</body>
+</html>
