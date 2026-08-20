@@ -444,12 +444,20 @@
         const filas = document.querySelectorAll("#tablaGastos tbody tr");
         
         filas.forEach(row => {
+            const conceptoVal = row.querySelector(".concepto").value;
+            const obsVal = row.querySelector(".obs").value;
+            
+            // Si hay un concepto escrito, se concatena con la observación
+            let observacionesFinales = obsVal;
+            if (conceptoVal) {
+                observacionesFinales = conceptoVal + (obsVal ? " - " + obsVal : "");
+            }
+
             gastos.push({
                 area: row.querySelector(".area").value,
-                concepto: row.querySelector(".concepto").value,
                 valor: parseFloat(row.querySelector(".valor").value) || 0,
                 estado: row.querySelector(".estado").value,
-                observaciones: row.querySelector(".obs").value
+                observaciones: observacionesFinales
             });
         });
 
